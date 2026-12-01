@@ -2,5 +2,6 @@ bin/
 obj/
 dist/
 build/
+installer/redist/
 *.user
 .vs/

@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -10,7 +10,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ApplicationIcon>Assets\padmorph.ico</ApplicationIcon>
     <AssemblyName>PadMorph</AssemblyName>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Product>PadMorph</Product>
     <Description>Remapea cualquier mando al estilo Xbox o PlayStation con un clic.</Description>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>

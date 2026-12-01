@@ -74,6 +74,13 @@ public static class HidHide
         finally { Gate.Release(); }
     }
 
+    /// <summary>Removes PadMorph from HidHide's list of apps allowed to see hidden pads.</summary>
+    public static void UnregisterApp()
+    {
+        if (CliPath == null) return;
+        try { RunCli(new[] { "--app-unreg", Environment.ProcessPath! }); } catch { }
+    }
+
     /// <summary>All HID instances of the device, including the other interfaces of the same container.</summary>
     internal static List<string> FindInstancePaths(ushort vendor, ushort product)
     {

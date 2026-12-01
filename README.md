@@ -20,9 +20,13 @@
 
 ## Instalar
 
-1. Instala el driver **[ViGEmBus](https://github.com/nefarius/ViGEmBus/releases/latest)**. Es el que crea el mando virtual. Es obligatorio.
-2. Instala **[HidHide](https://github.com/nefarius/HidHide/releases/latest)**. Esconde tu mando real a los juegos para que no vean dos. Es recomendable.
-3. Descarga `PadMorph.exe` de [Releases](../../releases) y ábrelo. No necesita instalación ni .NET.
+**Recomendado:** descarga `PadMorph-Setup-<versión>.exe` de [Releases](../../releases) y ábrelo. Instala PadMorph y, si te faltan, los dos drivers que necesita:
+- [ViGEmBus](https://github.com/nefarius/ViGEmBus): crea el mando virtual;
+- [HidHide](https://github.com/nefarius/HidHide): esconde tu mando real a los juegos.
+
+Pide permiso de administrador una sola vez. Al desinstalar, PadMorph te devuelve cualquier mando que hubiera escondido. Los drivers se quedan, porque otras apps también los usan.
+
+**Versión portátil:** `PadMorph.exe` va suelto, sin instalar, pero entonces tienes que instalar tú ViGEmBus (obligatorio) y HidHide (recomendable). La app te avisa y te enlaza a sus páginas si faltan.
 
 > El .exe no está firmado, así que Windows SmartScreen puede avisar la primera vez. Pulsa **Más información → Ejecutar de todas formas**.
 
@@ -49,8 +53,10 @@ Todo lo que PadMorph esconde con HidHide queda apuntado. Se vuelve a mostrar al 
 
 Necesitas el SDK de .NET 9.
 
+Necesitas también [Inno Setup 6](https://jrsoftware.org/isinfo.php) para el instalador. Este script descarga los instaladores oficiales de los drivers, comprueba su firma y crea `dist\PadMorph.exe` y `dist\PadMorph-Setup-<versión>.exe`:
+
 ```powershell
-dotnet publish src/PadMorph -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o dist
+powershell -ExecutionPolicy Bypass -File installer\build.ps1
 ```
 
 | Pieza | Para qué |

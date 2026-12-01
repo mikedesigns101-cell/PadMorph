@@ -19,6 +19,17 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
+        if (e.Args.Contains("--uninstall"))
+        {
+            // Called by the uninstaller: give every hidden pad back and leave no trace in startup.
+            Settings = AppSettings.Load();
+            HidHide.RestoreAll();
+            HidHide.UnregisterApp();
+            WindowsStartup.Set(false);
+            Log.Write("Desinstalación: mandos restaurados e inicio con Windows quitado.");
+            Shutdown();
+            return;
+        }
         if (e.Args.Contains("--selftest")) { SelfTest(); return; }
         if (e.Args.Contains("--selftest-load")) { SelfTestLoad(); return; }
         int dry = Array.IndexOf(e.Args, "--hidhide-dry");

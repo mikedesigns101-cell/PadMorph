@@ -1,4 +1,4 @@
-; PadMorph installer: the app plus the two drivers it needs (ViGEmBus and HidHide),
+﻿; PadMorph installer: the app plus the two drivers it needs (ViGEmBus and HidHide),
 ; installed silently and only when they are missing. One click, one Windows permission prompt.
 ; Build: ISCC.exe installer\PadMorph.iss   (expects dist\PadMorph.exe and installer\redist\*.exe)
 

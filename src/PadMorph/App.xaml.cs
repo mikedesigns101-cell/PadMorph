@@ -20,6 +20,16 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         if (e.Args.Contains("--selftest")) { SelfTest(); return; }
+        if (e.Args.Contains("--selftest-load")) { SelfTestLoad(); return; }
+        int dry = Array.IndexOf(e.Args, "--hidhide-dry");
+        if (dry >= 0 && dry + 2 < e.Args.Length)
+        {
+            var v = Convert.ToUInt16(e.Args[dry + 1], 16); var p = Convert.ToUInt16(e.Args[dry + 2], 16);
+            var found = HidHide.FindInstancePaths(v, p);
+            Log.Write($"hidhide-dry {v:X4}:{p:X4} -> {found.Count} rutas: {string.Join(" | ", found)}");
+            Shutdown();
+            return;
+        }
 
         _single = new Mutex(true, "PadMorph.SingleInstance", out bool first);
         _showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, "PadMorph.Show");
@@ -143,6 +153,24 @@ public partial class App : Application
             var s = new PadState { Buttons = 1u << (int)PadButton.South, LX = 32767, RT = 32767 };
             pad.Submit(s, false);
             Thread.Sleep(4000);
+        }
+        Shutdown();
+    }
+
+    /// <summary>Load check: sweeps the left stick at 500 Hz for 20 s, the same rate PadMorph uses by default.</summary>
+    private void SelfTestLoad()
+    {
+        using var client = new Nefarius.ViGEm.Client.ViGEmClient();
+        using (var pad = new VirtualPad(client, VirtualKind.Xbox360))
+        using (var timer = new HiResTimer())
+        {
+            var sw = Stopwatch.StartNew();
+            while (sw.ElapsedMilliseconds < 20_000)
+            {
+                var s = new PadState { LX = (short)(Math.Sin(sw.ElapsedMilliseconds / 300.0) * 32000) };
+                pad.Submit(s, false);
+                timer.Wait(2);
+            }
         }
         Shutdown();
     }

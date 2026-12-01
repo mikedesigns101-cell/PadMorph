@@ -16,13 +16,15 @@
 - **Vibración**: los juegos hacen vibrar tu mando real.
 - **Prueba en directo**: ves los botones iluminarse tal como los recibirá el juego.
 - **Mandos de Nintendo**: eliges si A es el botón de abajo (por posición) o el que pone «A» (por letra).
-- **No molesta a tus juegos**: el mando se lee en un hilo propio con temporizador de alta precisión, sin subir la resolución del reloj de Windows. En la bandeja usa alrededor de 0,03 % de CPU y menos de 50 MB de RAM.
+- **No molesta a tus juegos**: el mando se lee en un hilo propio con temporizador de alta precisión, sin subir la resolución del reloj de Windows. Medido en un PC de 16 hilos, con un mando mapeado a 500 Hz y la app en la bandeja: 0,03 % de CPU en reposo, 0,05 % con el stick moviéndose sin parar, y unos 47 MB de memoria en uso.
 
 ## Instalar
 
 1. Instala el driver **[ViGEmBus](https://github.com/nefarius/ViGEmBus/releases/latest)**. Es el que crea el mando virtual. Es obligatorio.
 2. Instala **[HidHide](https://github.com/nefarius/HidHide/releases/latest)**. Esconde tu mando real a los juegos para que no vean dos. Es recomendable.
 3. Descarga `PadMorph.exe` de [Releases](../../releases) y ábrelo. No necesita instalación ni .NET.
+
+> El .exe no está firmado, así que Windows SmartScreen puede avisar la primera vez. Pulsa **Más información → Ejecutar de todas formas**.
 
 ## Usar
 
@@ -36,6 +38,7 @@ Cierra la ventana cuando quieras: el mapeo sigue activo. Para salir del todo, ha
 
 - **Windows solo puede emular dos mandos**: el Xbox 360 y el DualShock 4. Por eso «Xbox Series» llega como un 360 (los juegos no notan la diferencia), y «PS5», «PS3» y «PS2» llegan como un DualShock 4. Los juegos muestran botones de PlayStation, pero no hay gatillos adaptativos de DualSense.
 - **Los mandos Xbox no se pueden ocultar del todo.** XInput no pasa por HidHide, así que los juegos que usan XInput verán tu mando real y el virtual. Si un juego reacciona doble, elige el mando virtual en sus opciones. Con mandos de PlayStation, Switch o genéricos esto no pasa.
+- **Probado hasta ahora** con un mando PowerA de Xbox Series: detección, mando virtual Xbox 360 y DualShock 4, vibración y ocultado con HidHide. Todavía no se han probado a mano los mandos de PlayStation y Switch.
 - **ViGEmBus ya no recibe actualizaciones**, aunque sigue funcionando en Windows 10 y 11. Lo usan DS4Windows, Steam y muchas otras apps.
 
 ## Seguridad: tu mando nunca se queda escondido

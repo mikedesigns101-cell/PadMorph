@@ -75,7 +75,7 @@ public static class HidHide
     }
 
     /// <summary>All HID instances of the device, including the other interfaces of the same container.</summary>
-    private static List<string> FindInstancePaths(ushort vendor, ushort product)
+    internal static List<string> FindInstancePaths(ushort vendor, ushort product)
     {
         var (_, json) = RunCli(new[] { "--dev-all" });
         var key = $"VID_{vendor:X4}&PID_{product:X4}";
@@ -88,18 +88,46 @@ public static class HidHide
             {
                 var inst = d.GetProperty("deviceInstancePath").GetString() ?? "";
                 var baseInst = d.TryGetProperty("baseContainerDeviceInstancePath", out var b) ? b.GetString() ?? "" : "";
-                // ViGEm virtual pads use the same ids as a real 360 / DS4 but a short serial ("USB\VID_045E&PID_028E\01").
-                // Never hide those: games would lose the virtual pad PadMorph just created.
-                if (System.Text.RegularExpressions.Regex.IsMatch(baseInst, @"^USB\\VID_[0-9A-F]{4}&PID_[0-9A-F]{4}\\\d{1,3}$",
-                        System.Text.RegularExpressions.RegexOptions.IgnoreCase))
-                    continue;
                 if (inst.Contains(key, StringComparison.OrdinalIgnoreCase) || baseInst.Contains(key, StringComparison.OrdinalIgnoreCase)
                     || BluetoothMatch(inst, vendor, product))
+                {
+                    // Virtual 360 / DS4 pads use the same ids as real ones. Never hide them,
+                    // or games would lose the virtual pad PadMorph just created.
+                    if (IsUnderViGEm(inst)) continue;
                     found.Add(inst);
+                }
             }
         }
         return found;
     }
+
+    /// <summary>True if any parent of the device is driven by the ViGEmBus service.</summary>
+    public static bool IsUnderViGEm(string instancePath)
+    {
+        if (CM_Locate_DevNodeW(out uint node, instancePath, 0) != 0) return false;
+        var buf = new char[256];
+        for (int depth = 0; depth < 8; depth++)
+        {
+            if (CM_Get_Parent(out uint parent, node, 0) != 0) return false;
+            node = parent;
+            uint len = (uint)(buf.Length * 2);
+            if (CM_Get_DevNode_Registry_PropertyW(node, CM_DRP_SERVICE, out _, buf, ref len, 0) == 0)
+            {
+                var service = new string(buf, 0, Math.Max(0, (int)len / 2 - 1)).TrimEnd('\0');
+                if (service.Equals("ViGEmBus", StringComparison.OrdinalIgnoreCase)) return true;
+            }
+        }
+        return false;
+    }
+
+    private const uint CM_DRP_SERVICE = 0x00000005;
+    [System.Runtime.InteropServices.DllImport("cfgmgr32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    private static extern uint CM_Locate_DevNodeW(out uint devInst, string deviceId, uint flags);
+    [System.Runtime.InteropServices.DllImport("cfgmgr32.dll")]
+    private static extern uint CM_Get_Parent(out uint parent, uint devInst, uint flags);
+    [System.Runtime.InteropServices.DllImport("cfgmgr32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    private static extern uint CM_Get_DevNode_Registry_PropertyW(uint devInst, uint property, out uint regType,
+        [System.Runtime.InteropServices.Out] char[] buffer, ref uint length, uint flags);
 
     // Bluetooth HID shows the ids as "VID&0002057E_PID&2009".
     private static bool BluetoothMatch(string inst, ushort v, ushort p) =>

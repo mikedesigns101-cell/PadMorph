@@ -226,6 +226,14 @@ public sealed unsafe class InputService : IDisposable
         var jid = (SDL_JoystickID)id;
         var name = SDL_GetGamepadNameForID(jid) ?? "";
         var path = SDL_GetGamepadPathForID(jid) ?? "";
+        // "\\?\hid#vid_054c&pid_05c4#2&be03103&0&0000#{guid}" -> "hid\vid_054c&pid_05c4\2&be03103&0&0000"
+        if (path.StartsWith(@"\\?\", StringComparison.Ordinal))
+        {
+            var inst = path[4..];
+            int g = inst.LastIndexOf("#{", StringComparison.Ordinal);
+            if (g > 0) inst = inst[..g];
+            if (HidHide.IsUnderViGEm(inst.Replace('#', '\\'))) return true;
+        }
         return name.Contains("Steam Virtual", StringComparison.OrdinalIgnoreCase)
             || name.Contains("Synthetic", StringComparison.OrdinalIgnoreCase)
             || path.Contains("vigem", StringComparison.OrdinalIgnoreCase)
@@ -265,7 +273,10 @@ public sealed unsafe class InputService : IDisposable
         vp.Rumble += (low, high) => Post(() =>
         {
             if (_mappings.TryGetValue(map.Id, out var cur) && cur == map)
-                SDL_RumbleGamepad(map.Pad, (ushort)(low * 257), (ushort)(high * 257), (low | high) == 0 ? 0u : 10_000u);
+            {
+                bool ok = SDL_RumbleGamepad(map.Pad, (ushort)(low * 257), (ushort)(high * 257), (low | high) == 0 ? 0u : 10_000u);
+                Log.Write($"Vibración pedida por el juego: {low}/{high} -> mando real {(ok ? "ok" : "falló: " + SDL_GetError())}");
+            }
         });
         _mappings[info.Id] = map;
         Log.Write($"Mapeo iniciado: {info.Name} -> {profile.Layout} ({kind})");
